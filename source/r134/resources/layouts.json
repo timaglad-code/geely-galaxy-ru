@@ -1,0 +1,332 @@
+{
+  "R130": [
+    {
+      "asset": "res/Xlh.xml",
+      "changes": [
+        {
+          "id": "0x7f0a1e17",
+          "tagBefore": "TextView",
+          "tagAfter": "local.geely.maps.PublishMenuLabel"
+        }
+      ]
+    },
+    {
+      "asset": "res/ng5.xml",
+      "changes": [
+        {
+          "id": "0x7f0a1e17",
+          "tagBefore": "TextView",
+          "tagAfter": "local.geely.maps.PublishMenuLabel"
+        }
+      ]
+    },
+    {
+      "asset": "res/wwM.xml",
+      "changes": [
+        {
+          "id": "0x7f0a1e2d",
+          "tagBefore": "TextView",
+          "tagAfter": "local.geely.maps.NoticeLabel"
+        }
+      ]
+    },
+    {
+      "asset": "res/gjZ.xml",
+      "changes": [
+        {
+          "id": "0x7f0a029a",
+          "tagBefore": "TextView",
+          "tagAfter": "local.geely.maps.NoticeLabel"
+        },
+        {
+          "id": "0x7f0a029b",
+          "tagBefore": "TextView",
+          "tagAfter": "local.geely.maps.NoticeLabel"
+        },
+        {
+          "id": "0x7f0a029c",
+          "tagBefore": "TextView",
+          "tagAfter": "local.geely.maps.NoticeLabel"
+        }
+      ]
+    },
+    {
+      "asset": "res/FH7.xml",
+      "changes": [
+        {
+          "node": "root",
+          "attributes": {
+            "android:layout_width": "wrap_content"
+          }
+        },
+        {
+          "id": "0x7f0a1df5",
+          "attributes": {
+            "android:layout_width": "wrap_content",
+            "app:layout_constrainedWidth": true,
+            "android:ellipsize": "end",
+            "android:textSize": "14sp",
+            "android:autoSizeMaxTextSize": "14sp"
+          }
+        },
+        {
+          "id": "0x7f0a1df4",
+          "attributes": {
+            "app:layout_constraintEnd_toEndOf": "parent"
+          }
+        }
+      ]
+    }
+  ],
+  "R131": [
+    {
+      "asset": "res/Jd3.xml",
+      "changes": [
+        {
+          "id": "0x7f0a0390",
+          "attributes": {
+            "android:layout_height": "wrap_content",
+            "android:minHeight": "40dp",
+            "android:paddingTop": "6dp",
+            "android:paddingBottom": "6dp"
+          }
+        },
+        {
+          "id": "0x7f0a1897",
+          "attributes": {
+            "android:layout_width": "0dp",
+            "android:layout_marginEnd": "8dp",
+            "app:layout_constraintEnd_toStartOf": "@0x7f0a1896",
+            "android:textSize": "13sp"
+          }
+        },
+        {
+          "id": "0x7f0a1896",
+          "attributes": {
+            "android:layout_width": "wrap_content",
+            "android:layout_height": "wrap_content",
+            "android:paddingStart": "10dp",
+            "android:paddingEnd": "10dp",
+            "android:paddingTop": "3dp",
+            "android:paddingBottom": "3dp",
+            "android:minHeight": "24dp",
+            "android:minWidth": "80dp",
+            "android:maxLines": 1,
+            "android:textSize": "11sp"
+          }
+        }
+      ]
+    }
+  ],
+  "R132": [
+    {
+      "asset": "res/Y8z.xml",
+      "changes": [
+        {
+          "id": "0x7f0a1d47",
+          "tagBefore": "TextView",
+          "tagAfter": "local.geely.maps.RecorderLabel"
+        }
+      ]
+    },
+    {
+      "asset": "res/FmT.xml",
+      "changes": [
+        {
+          "id": "0x7f0a1d47",
+          "tagBefore": "TextView",
+          "tagAfter": "local.geely.maps.RecorderLabel"
+        }
+      ]
+    },
+    {
+      "asset": "res/3WZ.xml",
+      "changes": [
+        {
+          "id": "0x7f0a1d47",
+          "tagBefore": "TextView",
+          "tagAfter": "local.geely.maps.RecorderLabel"
+        }
+      ]
+    },
+    {
+      "asset": "res/PIg.xml",
+      "changes": [
+        {
+          "id": "0x7f0a1d47",
+          "tagBefore": "TextView",
+          "tagAfter": "local.geely.maps.RecorderLabel"
+        }
+      ]
+    },
+    {
+      "asset": "res/Y8Z.xml",
+      "changes": [
+        {
+          "id": "0x7f0a1d47",
+          "tagBefore": "TextView",
+          "tagAfter": "local.geely.maps.RecorderLabel"
+        }
+      ]
+    },
+    {
+      "asset": "res/xz0.xml",
+      "changes": [
+        {
+          "id": "0x7f0a1b6a",
+          "tagBefore": "TextView",
+          "tagAfter": "local.geely.maps.RecorderLabel"
+        },
+        {
+          "id": "0x7f0a1d12",
+          "tagBefore": "TextView",
+          "tagAfter": "local.geely.maps.RecorderLabel"
+        }
+      ]
+    },
+    {
+      "asset": "res/KyR.xml",
+      "changes": [
+        {
+          "id": "0x7f0a1e2d",
+          "tagBefore": "TextView",
+          "tagAfter": "local.geely.maps.RecorderLabel"
+        },
+        {
+          "id": "0x7f0a1a10",
+          "tagBefore": "TextView",
+          "tagAfter": "local.geely.maps.RecorderLabel"
+        },
+        {
+          "id": "0x7f0a1b86",
+          "tagBefore": "TextView",
+          "tagAfter": "local.geely.maps.RecorderLabel"
+        }
+      ]
+    },
+    {
+      "asset": "res/Yq_.xml",
+      "changes": [
+        {
+          "id": "0x7f0a1d9e",
+          "tagBefore": "TextView",
+          "tagAfter": "local.geely.maps.RecorderLabel"
+        }
+      ]
+    },
+    {
+      "asset": "res/MmE.xml",
+      "changes": [
+        {
+          "id": "0x7f0a1e2d",
+          "tagBefore": "TextView",
+          "tagAfter": "local.geely.maps.RecorderLabel"
+        },
+        {
+          "id": "0x7f0a15f4",
+          "tagBefore": "TextView",
+          "tagAfter": "local.geely.maps.RecorderLabel"
+        },
+        {
+          "id": "0x7f0a15f5",
+          "tagBefore": "TextView",
+          "tagAfter": "local.geely.maps.RecorderLabel"
+        },
+        {
+          "id": "0x7f0a15f6",
+          "tagBefore": "TextView",
+          "tagAfter": "local.geely.maps.RecorderLabel"
+        }
+      ]
+    },
+    {
+      "asset": "res/ovC.xml",
+      "changes": [
+        {
+          "id": "0x7f0a1be9",
+          "tagBefore": "TextView",
+          "tagAfter": "local.geely.maps.RecorderLabel"
+        }
+      ]
+    },
+    {
+      "asset": "res/Has.xml",
+      "changes": [
+        {
+          "id": "0x7f0a1c08",
+          "tagBefore": "TextView",
+          "tagAfter": "local.geely.maps.RecorderLabel"
+        },
+        {
+          "id": "0x7f0a1a52",
+          "tagBefore": "TextView",
+          "tagAfter": "local.geely.maps.RecorderLabel"
+        },
+        {
+          "id": "0x7f0a1b8e",
+          "tagBefore": "TextView",
+          "tagAfter": "local.geely.maps.RecorderLabel"
+        },
+        {
+          "id": "0x7f0a1c07",
+          "tagBefore": "TextView",
+          "tagAfter": "local.geely.maps.RecorderLabel"
+        }
+      ]
+    },
+    {
+      "asset": "res/ZaP.xml",
+      "changes": [
+        {
+          "id": "0x7f0a1c08",
+          "tagBefore": "TextView",
+          "tagAfter": "local.geely.maps.RecorderLabel"
+        },
+        {
+          "id": "0x7f0a1a52",
+          "tagBefore": "TextView",
+          "tagAfter": "local.geely.maps.RecorderLabel"
+        }
+      ]
+    }
+  ],
+  "R133": [
+    {
+      "asset": "res/Fml.xml",
+      "afterSiblingId": "0x7f0a134d",
+      "tag": "local.geely.maps.StarshipRecorderEntry",
+      "attributes": {
+        "android:visibility": "gone",
+        "android:layout_width": "0dp",
+        "android:layout_height": "wrap_content",
+        "android:layout_marginStart": "20dp",
+        "android:layout_marginEnd": "20dp",
+        "app:layout_constraintEnd_toEndOf": "parent",
+        "app:layout_constraintStart_toStartOf": "parent",
+        "app:layout_constraintTop_toBottomOf": "@0x7f0a134d"
+      }
+    }
+  ],
+  "R134": [
+    {
+      "asset": "res/luw.xml",
+      "changes": [
+        {
+          "id": "0x7f0a1e2d",
+          "tagBefore": "TextView",
+          "tagAfter": "local.geely.maps.NoticeLabel"
+        },
+        {
+          "id": "0x7f0a1e1d",
+          "tagBefore": "TextView",
+          "tagAfter": "local.geely.maps.NoticeLabel"
+        },
+        {
+          "id": "0x7f0a1976",
+          "tagBefore": "TextView",
+          "tagAfter": "local.geely.maps.NoticeLabel"
+        }
+      ]
+    }
+  ]
+}

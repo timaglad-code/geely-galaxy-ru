@@ -1,0 +1,227 @@
+{
+  "R130": [
+    {
+      "id": "0x7f120398",
+      "name": "car_msg_tab_alarm",
+      "configuration": "default",
+      "before": "Предупреждения",
+      "after": "Тревоги"
+    },
+    {
+      "id": "0x7f120d30",
+      "name": "mine_car_notify",
+      "configuration": "default",
+      "before": "Объявление транспортного средства",
+      "after": "Уведомления автомобиля"
+    },
+    {
+      "id": "0x7f120d44",
+      "name": "mine_interaction_msg",
+      "configuration": "default",
+      "before": "Интерактивное сообщение",
+      "after": "Активность"
+    },
+    {
+      "id": "0x7f120d48",
+      "name": "mine_msg_center",
+      "configuration": "default",
+      "before": "Информационный центр.",
+      "after": "Центр сообщений"
+    },
+    {
+      "id": "0x7f120d54",
+      "name": "mine_one_key_readed",
+      "configuration": "default",
+      "before": "Один ключ читай.",
+      "after": "Прочитать всё"
+    },
+    {
+      "id": "0x7f120d58",
+      "name": "mine_order_notify",
+      "configuration": "default",
+      "before": "Уведомление о заказах на покупку",
+      "after": "Уведомления о заказах"
+    }
+  ],
+  "R131": [
+    {
+      "id": "0x7f12035c",
+      "name": "car_main_notify_park_comfort",
+      "configuration": "default",
+      "before": "Питание останется включённым после выхода из автомобиля",
+      "after": "Питание сохранится после выхода"
+    }
+  ],
+  "R132": [
+    {
+      "id": "0x7f1206dd",
+      "name": "dvr",
+      "configuration": "default",
+      "before": "регистратор",
+      "after": "Видеорегистратор"
+    },
+    {
+      "id": "0x7f1206de",
+      "name": "dvr_factory_tips",
+      "configuration": "default",
+      "before": "Восстанавливать растения?",
+      "after": "Сбросить настройки регистратора до заводских?"
+    },
+    {
+      "id": "0x7f1206df",
+      "name": "dvr_factory_tips_title",
+      "configuration": "default",
+      "before": "Восстановление настроек растений",
+      "after": "Сброс настроек"
+    },
+    {
+      "id": "0x7f1206e1",
+      "name": "dvr_format_tips",
+      "configuration": "default",
+      "before": "Очистите все файлы для форматирования, пожалуйста, обратите внимание на резервное копирование",
+      "after": "Форматирование удалит все файлы с карты памяти. Сохраните нужные записи перед продолжением."
+    },
+    {
+      "id": "0x7f1206e2",
+      "name": "dvr_format_tips_title",
+      "configuration": "default",
+      "before": "Подсказки формата",
+      "after": "Форматирование карты памяти"
+    },
+    {
+      "id": "0x7f1206e3",
+      "name": "dvr_update_tips",
+      "configuration": "default",
+      "before": "Обновление Resilientware, не оставляйте приложение",
+      "after": "Идёт обновление прошивки. Не закрывайте приложение."
+    },
+    {
+      "id": "0x7f121015",
+      "name": "preview",
+      "configuration": "default",
+      "before": "Мой диктофон.",
+      "after": "Регистратор"
+    },
+    {
+      "id": "0x7f1211cb",
+      "name": "sound_recording",
+      "configuration": "default",
+      "before": "звукозапись",
+      "after": "Запись звука"
+    },
+    {
+      "id": "0x7f12130b",
+      "name": "video_photo",
+      "configuration": "default",
+      "before": "Альбом/Видео",
+      "after": "Альбом"
+    }
+  ],
+  "R134": [
+    {
+      "id": "0x7f12038d",
+      "name": "car_msg_delete_all_alarm",
+      "configuration": "default",
+      "before": "Удалить все предупреждения?",
+      "after": "Удалить все уведомления о тревогах?"
+    },
+    {
+      "id": "0x7f12038e",
+      "name": "car_msg_delete_all_remind",
+      "configuration": "default",
+      "before": "Удалить все напоминания",
+      "after": "Удалить все напоминания?"
+    },
+    {
+      "id": "0x7f12038f",
+      "name": "car_msg_delete_all_remind_alarm",
+      "configuration": "default",
+      "before": "Удалить все напоминания и предупреждения?",
+      "after": "Удалить все напоминания и уведомления о тревогах?"
+    },
+    {
+      "id": "0x7f120391",
+      "name": "car_msg_delete_selected",
+      "configuration": "default",
+      "before": "Удалить выбранные сообщения",
+      "after": "Удалить выбранные сообщения?"
+    },
+    {
+      "id": "0x7f120397",
+      "name": "car_msg_select_to_delete",
+      "configuration": "default",
+      "before": "Пожалуйста, выберите сообщение, которое будет удалено первым.",
+      "after": "Выберите сообщения для удаления"
+    },
+    {
+      "id": "0x7f12039a",
+      "name": "car_msg_unselect_all",
+      "configuration": "default",
+      "before": "Отменить «выделить все»",
+      "after": "Снять выделение"
+    },
+    {
+      "id": "0x7f120c20",
+      "name": "lib_permission_post_notification",
+      "configuration": "default",
+      "before": "Для облегчения предоставления услуг по уведомлению",
+      "after": "Разрешение нужно, чтобы показывать уведомления"
+    },
+    {
+      "id": "0x7f120cf1",
+      "name": "menu_car_msg",
+      "configuration": "default",
+      "before": "Сообщение транспортного средства",
+      "after": "Уведомления автомобиля"
+    },
+    {
+      "id": "0x7f120d49",
+      "name": "mine_my_msg",
+      "configuration": "default",
+      "before": "Мое сообщение.",
+      "after": "Мои сообщения"
+    },
+    {
+      "id": "0x7f120d4c",
+      "name": "mine_no_interaction_msg",
+      "configuration": "default",
+      "before": "Интерактивного сообщения нет.",
+      "after": "Уведомлений об активности пока нет"
+    },
+    {
+      "id": "0x7f120d4e",
+      "name": "mine_no_notify",
+      "configuration": "default",
+      "before": "Еще не уведомлены",
+      "after": "Уведомлений пока нет"
+    },
+    {
+      "id": "0x7f120d50",
+      "name": "mine_no_sys_msg",
+      "configuration": "default",
+      "before": "Нет системного сообщения",
+      "after": "Системных уведомлений пока нет"
+    },
+    {
+      "id": "0x7f120d52",
+      "name": "mine_notification_msg",
+      "configuration": "default",
+      "before": "Позволяет отправлять уведомления для своевременного получения оповещений о транспортном средстве, интерактивных сообщений, информации, событий",
+      "after": "Получайте уведомления об автомобиле, активности, новостях и событиях."
+    },
+    {
+      "id": "0x7f120d53",
+      "name": "mine_notifications_title_hint",
+      "configuration": "default",
+      "before": "Включить уведомления о сообщениях",
+      "after": "Включить уведомления"
+    },
+    {
+      "id": "0x7f121070",
+      "name": "push_settings",
+      "configuration": "default",
+      "before": "Сообщение бесплатное.",
+      "after": "Не беспокоить"
+    }
+  ]
+}
