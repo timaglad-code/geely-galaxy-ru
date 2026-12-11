@@ -45,7 +45,7 @@ jobs:
             xcodebuild -downloadComponent MetalToolchain
             xcrun --sdk iphoneos metal --version
           fi
-          brew install cmake ninja pkgconf autoconf automake gettext libtool gperf groff rsync bison flex
+          brew install cmake ninja pkgconf autoconf automake gettext libtool gperf groff rsync bison
           printf '%s\n' "$(brew --prefix bison)/bin" "$(brew --prefix gettext)/bin" >> "$GITHUB_PATH"
 
       - name: Prepare the pinned Andarium checkout
@@ -66,7 +66,8 @@ jobs:
           python -m venv "$source_dir/.build/gpu-tools-venv"
           "$source_dir/.build/gpu-tools-venv/bin/python" -m pip install --no-cache-dir meson mako pyyaml packaging
           ln -s "$(brew --prefix bison)/bin/bison" "$source_dir/.build/gpu-tools-venv/bin/bison"
-          ln -s "$(brew --prefix flex)/bin/flex" "$source_dir/.build/gpu-tools-venv/bin/flex"
+          ln -s /usr/bin/flex "$source_dir/.build/gpu-tools-venv/bin/flex"
+          "$source_dir/.build/gpu-tools-venv/bin/flex" --version
           "$source_dir/.build/gpu-tools-venv/bin/bison" --version
 
       - name: Build the iPhone app without Galaxy RU APK
