@@ -65,6 +65,9 @@ jobs:
           cp "$GITHUB_WORKSPACE/galaxy-ru-ci/build-ipa.py" "$source_dir/galaxy-ru-tools/build-ipa.py"
           python -m venv "$source_dir/.build/gpu-tools-venv"
           "$source_dir/.build/gpu-tools-venv/bin/python" -m pip install --no-cache-dir meson mako pyyaml packaging
+          ln -s "$(brew --prefix bison)/bin/bison" "$source_dir/.build/gpu-tools-venv/bin/bison"
+          ln -s "$(brew --prefix flex)/bin/flex" "$source_dir/.build/gpu-tools-venv/bin/flex"
+          "$source_dir/.build/gpu-tools-venv/bin/bison" --version
 
       - name: Build the iPhone app without Galaxy RU APK
         shell: bash
@@ -80,4 +83,4 @@ jobs:
           path: ${{ runner.temp }}/Galaxy-RU-R141-template.zip
           if-no-files-found: error
           compression-level: 0
-          retention-days: 7
+          retention-days: 2
