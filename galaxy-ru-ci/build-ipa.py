@@ -5,6 +5,7 @@
 
 import argparse
 import hashlib
+import os
 import platform
 import plistlib
 import shutil
@@ -138,7 +139,9 @@ def build_app():
     run("bash", "Kernarium/scripts/package-ios-frameworks.sh", "--runtimes", "android")
     run("python3", "Andarium/scripts/stage-system-image.py")
     derived = BUILD / "DerivedData"
-    run("xcodebuild", "-project", MAIN_PROJECT, "-scheme", "Andarium", "-configuration", "Release",
+    app_xcode = os.environ.get("GALAXY_RU_APP_XCODE")
+    app_builder = ["env", f"DEVELOPER_DIR={app_xcode}", "xcodebuild"] if app_xcode else ["xcodebuild"]
+    run(*app_builder, "-project", MAIN_PROJECT, "-scheme", "Andarium", "-configuration", "Release",
         "-destination", "generic/platform=iOS", "-derivedDataPath", derived,
         f"PRODUCT_BUNDLE_IDENTIFIER={BUNDLE_ID}", "INFOPLIST_KEY_CFBundleDisplayName=Galaxy RU",
         "CURRENT_PROJECT_VERSION=20", "CODE_SIGNING_ALLOWED=NO", "build")

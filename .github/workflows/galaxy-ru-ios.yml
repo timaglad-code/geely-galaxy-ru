@@ -23,6 +23,7 @@ jobs:
       KERNARIUM_REVISION: bed988d66df0b767f0b508db6bada10fbda86707
       UML_APPLE_GPU_DEPENDENCY_JOBS: 2
       UML_IOS_NETWORK_DEPENDENCY_JOBS: 2
+      GALAXY_RU_APP_XCODE: /Applications/Xcode_27.2.app/Contents/Developer
     steps:
       - name: Check out build files
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
@@ -35,6 +36,7 @@ jobs:
           test "$(uname -m)" = arm64
           xcodebuild -version
           xcrun --sdk iphoneos --show-sdk-version
+          DEVELOPER_DIR="$GALAXY_RU_APP_XCODE" xcrun --sdk iphoneos --show-sdk-version | grep -Fx 27.2
           df -h "$RUNNER_TEMP"
           if ! xcrun --sdk iphoneos metal --version; then
             xcodebuild -downloadComponent MetalToolchain
