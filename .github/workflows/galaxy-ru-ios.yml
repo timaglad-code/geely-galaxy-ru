@@ -1,19 +1,83 @@
-name: Galaxy RU iOS runner preflight
+name: Galaxy RU R141 iPhone build template
+
 on:
   push:
-    branches: [ci/galaxy-ru-r141-ios]
+    branches:
+      - ci/galaxy-ru-r141-ios
+  workflow_dispatch:
+
 permissions:
   contents: read
+
+concurrency:
+  group: galaxy-ru-r141-ios-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  runner:
+  build-template:
     runs-on: xcode-27
-    timeout-minutes: 10
+    timeout-minutes: 180
+    env:
+      CMAKE_BUILD_PARALLEL_LEVEL: 2
+      HOMEBREW_NO_AUTO_UPDATE: 1
+      KERNARIUM_REVISION: bed988d66df0b767f0b508db6bada10fbda86707
+      UML_APPLE_GPU_DEPENDENCY_JOBS: 2
+      UML_IOS_NETWORK_DEPENDENCY_JOBS: 2
     steps:
-      - name: Check iPhone toolchain and disk
+      - name: Check out build files
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+
+      - name: Configure Python
+        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: '3.13'
+
+      - name: Verify the runner and install build tools
+        shell: bash
         run: |
-          uname -m
+          test "$(uname -m)" = arm64
           xcodebuild -version
           xcrun --sdk iphoneos --show-sdk-version
-          df -h .
-          python3 --version
-          xcrun --sdk iphoneos metal --version || true
+          df -h "$RUNNER_TEMP"
+          if ! xcrun --sdk iphoneos metal --version; then
+            xcodebuild -downloadComponent MetalToolchain
+            xcrun --sdk iphoneos metal --version
+          fi
+          brew install cmake ninja pkgconf autoconf automake gettext libtool gperf groff rsync bison flex
+          printf '%s\n' "$(brew --prefix bison)/bin" "$(brew --prefix gettext)/bin" >> "$GITHUB_PATH"
+
+      - name: Prepare the pinned Andarium checkout
+        shell: bash
+        run: |
+          source_dir="$RUNNER_TEMP/Kernarium"
+          git init "$source_dir"
+          git -C "$source_dir" remote add origin https://github.com/imxieyi/Kernarium.git
+          git -C "$source_dir" fetch --depth=1 origin "$KERNARIUM_REVISION"
+          git -C "$source_dir" checkout --detach FETCH_HEAD
+          test "$(git -C "$source_dir" rev-parse HEAD)" = "$KERNARIUM_REVISION"
+          git config --global user.name 'Galaxy RU build'
+          git config --global user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git -C "$source_dir" apply --check "$GITHUB_WORKSPACE/galaxy-ru-ci/andarium-1.2-galaxy-ru-r141.patch"
+          git -C "$source_dir" apply "$GITHUB_WORKSPACE/galaxy-ru-ci/andarium-1.2-galaxy-ru-r141.patch"
+          mkdir -p "$source_dir/galaxy-ru-tools" "$source_dir/.build"
+          cp "$GITHUB_WORKSPACE/galaxy-ru-ci/build-ipa.py" "$source_dir/galaxy-ru-tools/build-ipa.py"
+          python -m venv "$source_dir/.build/gpu-tools-venv"
+          "$source_dir/.build/gpu-tools-venv/bin/python" -m pip install --no-cache-dir meson mako pyyaml packaging
+
+      - name: Build the iPhone app without Galaxy RU APK
+        shell: bash
+        run: |
+          cd "$RUNNER_TEMP/Kernarium"
+          python galaxy-ru-tools/build-ipa.py --compile-only --output "$RUNNER_TEMP/Galaxy-RU-R141-template.zip"
+          df -h "$RUNNER_TEMP"
+
+      - name: Upload the compiled template
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: Galaxy-RU-R141-iPhone-template
+          path: ${{ runner.temp }}/Galaxy-RU-R141-template.zip
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7

@@ -1,0 +1,185 @@
+diff --git a/Andarium/Andarium/Live/AppEntry.swift b/Andarium/Andarium/Live/AppEntry.swift
+index dfaa43a..dd0a647 100644
+--- a/Andarium/Andarium/Live/AppEntry.swift
++++ b/Andarium/Andarium/Live/AppEntry.swift
+@@ -16,6 +16,7 @@ struct AppEntry {
+     /// the release notes with the ribbon and keeps their record. A launch
+     /// that builds an entry without `fromArguments`, as a test does, is not.
+     var announcesWhatsNew = false
++    var opensBundledGalaxy = false
+     /// The build this launch runs (`CFBundleVersion`); nil when the bundle
+     /// states none as a number.
+     var build = AppEntry.bundleBuild()
+@@ -31,13 +32,15 @@ struct AppEntry {
+             environment: info.environment,
+             processorCount: GuestProcessorLimit.vCPUs(physicalProcessorCount: info.activeProcessorCount)
+         )
++        let opensBundledGalaxy = Self.isPersonsLaunch(overrides: overrides, environment: info.environment)
+         // The Screen area this run starts with, as the preview's `-screenArea` states it; the stored choice stays.
+         if overrides.screenArea == nil {
+             overrides.screenArea = UserDefaults.standard.string(forKey: "screenArea").flatMap { ScreenArea(rawValue: $0) }
+         }
+         return AppEntry(
+             overrides: overrides,
+-            announcesWhatsNew: Self.isPersonsLaunch(overrides: overrides, environment: info.environment)
++            announcesWhatsNew: Self.isPersonsLaunch(overrides: overrides, environment: info.environment),
++            opensBundledGalaxy: opensBundledGalaxy
+         )
+     }
+ 
+@@ -381,11 +384,20 @@ struct AppEntry {
+         return model
+     }
+ 
+-    /// An automation launch creates the guest if there is none, erases it
+-    /// when asked, and starts it; a normal launch stops at Home.
++    /// Open bundled Galaxy RU on a personal launch. Automation can create,
++    /// erase or start a guest independently.
+     @MainActor
+     func applyDeferred(to model: AppModel) async {
+         let launch = overrides
++        if opensBundledGalaxy, AppModel.bundledGalaxyAPK != nil {
++            if model.guest == nil {
++                model.create(Self.launchGuest(launch, on: model))
++                guard await Self.idle(model) else { return }
++            }
++            guard !Task.isCancelled, model.alert == nil, model.guest != nil else { return }
++            model.requestAndroidApp(identifier: AppModel.bundledGalaxyActivity, label: "Galaxy RU")
++            return
++        }
+         guard launch.start != nil || launch.erase else { return }
+         if model.guest == nil {
+             model.create(Self.launchGuest(launch, on: model))
+@@ -421,10 +433,10 @@ struct AppEntry {
+     private static func idle(_ model: AppModel) async -> Bool {
+         let deadline = ContinuousClock.now + .seconds(900)
+         while model.busy != nil {
+-            if ContinuousClock.now > deadline { return false }
++            if Task.isCancelled || ContinuousClock.now > deadline { return false }
+             try? await Task.sleep(for: .milliseconds(200))
+         }
+-        return model.alert == nil
++        return !Task.isCancelled && model.alert == nil
+     }
+ 
+     // MARK: Device
+diff --git a/Andarium/Andarium/Shared/AppModel+AndroidApps.swift b/Andarium/Andarium/Shared/AppModel+AndroidApps.swift
+index a6b945d..96c52ae 100644
+--- a/Andarium/Andarium/Shared/AppModel+AndroidApps.swift
++++ b/Andarium/Andarium/Shared/AppModel+AndroidApps.swift
+@@ -371,7 +371,19 @@ extension AppModel {
+             let run = session
+             let source = androidAppsSource
+             // Only the request that began the boot, or arrived during it, waits for Home.
+-            let outcome = await source?.awaitAndroidReady(homeReached: state.bootRequest != request) ?? .timedOut
++            let bundledGalaxy = request.component.identifier == Self.bundledGalaxyActivity
++                ? Self.bundledGalaxyAPK : nil
++            var outcome = await source?.awaitAndroidReady(homeReached: state.bootRequest != request) ?? .timedOut
++            if bundledGalaxy != nil {
++                // Leave the guest setup visible and continue when the person finishes it.
++                let setupDeadline = ContinuousClock.now + .seconds(600)
++                while outcome == .setupUnfinished, ContinuousClock.now < setupDeadline,
++                      session === run, !Task.isCancelled, state.open.pending?.request == request {
++                    try? await Task.sleep(for: .seconds(1))
++                    guard session === run, !Task.isCancelled, state.open.pending?.request == request else { return }
++                    outcome = await source?.awaitAndroidReady(homeReached: false) ?? .timedOut
++                }
++            }
+             guard session === run, !Task.isCancelled, state.open.pending?.request == request else { return }
+             switch outcome {
+             case .setupUnfinished:
+@@ -379,6 +391,10 @@ extension AppModel {
+             case .timedOut:
+                 state.open.opened(.failed, for: request, now: Date())
+             case .ready:
++                if let bundledGalaxy, !(await prepareBundledGalaxy(bundledGalaxy, for: request)) {
++                    state.scheduleExpiry { }
++                    return
++                }
+                 // A host with no Home Screen asks for the list only to open an app by name: each
+                 // open takes one listing before it resolves, so that what it needs to know of a
+                 // renamed launcher is on record (`launchersWhenSeen`).
+@@ -424,6 +440,67 @@ extension AppModel {
+         }
+     }
+ 
++    private static let bundledGalaxyPackage = "com.geelygalaxy.customer"
++    static let bundledGalaxyActivity =
++        bundledGalaxyPackage + "/com.geely.galaxy.main.activity.GalaxySplashActivity"
++
++    static var bundledGalaxyAPK: URL? {
++        Bundle.main.url(forResource: "GalaxyRU", withExtension: "apk")
++    }
++
++    private static func galaxyIsInstalled(in shell: any GuestShell) async throws -> Bool {
++        let result = try await shell.run(
++            "cmd package list packages --user 0 \(bundledGalaxyPackage)", limit: .seconds(15))
++        guard result.exitCode == 0 else { throw BundledGalaxyError.cannotReadPackages }
++        return result.text.split(whereSeparator: \.isNewline).contains {
++            $0 == "package:\(bundledGalaxyPackage)"
++        }
++    }
++
++    /// Ask Android rather than recording an install in iOS: the guest may
++    /// have been erased or restored since the last launch.
++    private func prepareBundledGalaxy(_ apk: URL, for request: AppOpenRequest) async -> Bool {
++        let run = session
++        let state = androidApps
++        do {
++            guard let driver, let shell = driver.guestShell else {
++                throw BundledGalaxyError.cannotReadPackages
++            }
++            let installed = try await Self.galaxyIsInstalled(in: shell)
++            guard !Task.isCancelled, session === run, state.open.pending?.request == request else { return false }
++            if installed { return true }
++            guard state.open.pending?.stage == .opening else { return false }
++            guard AppOpenPlanner.decide(androidAppOpenSituation) == .openNow,
++                  busy == nil, fileBrowser?.busy != true else {
++                state.open.opened(.failed, for: request, now: Date())
++                return false
++            }
++            state.open.drop()
++            runOperation(
++                BusyState(title: "Установка Galaxy RU", detail: "Подготавливаем приложение в Android.", progress: 0),
++                failure: "Galaxy RU не установлена",
++                { update in
++                    let outcome = try await driver.installApk(at: apk, bypassLowTargetSdkBlock: false, update: update)
++                    guard outcome == .installed else { throw BundledGalaxyError.installationIncomplete }
++                    try Task.checkCancellation()
++                    guard try await Self.galaxyIsInstalled(in: shell) else {
++                        throw BundledGalaxyError.installationIncomplete
++                    }
++                    return outcome
++                },
++                finished: { [weak self] _ in
++                    guard let self, self.session === run, self.phase == .running(.normal),
++                          self.androidApps.open.pending == nil else { return }
++                    self.requestAndroidApp(request.component, label: request.label)
++                })
++        } catch {
++            guard !Task.isCancelled, session === run, state.open.pending?.request == request else { return false }
++            state.open.drop()
++            alert = AppAlert(title: "Galaxy RU", message: error.localizedDescription)
++        }
++        return false
++    }
++
+     /// The boot reached Android: a request that was starting opens now.
+     func androidAppsBootFinished(recovery: Bool) {
+         let state = androidApps
+@@ -520,3 +597,15 @@ extension AppModel {
+         androidApps.runEnded()
+     }
+ }
++
++private nonisolated enum BundledGalaxyError: LocalizedError {
++    case cannotReadPackages
++    case installationIncomplete
++
++    var errorDescription: String? {
++        switch self {
++        case .cannotReadPackages: "Не удалось проверить список установленных приложений Android."
++        case .installationIncomplete: "Android не подтвердил установку Galaxy RU."
++        }
++    }
++}
