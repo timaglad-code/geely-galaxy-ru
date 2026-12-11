@@ -1,0 +1,19 @@
+name: Galaxy RU iOS runner preflight
+on:
+  push:
+    branches: [ci/galaxy-ru-r141-ios]
+permissions:
+  contents: read
+jobs:
+  runner:
+    runs-on: xcode-27
+    timeout-minutes: 10
+    steps:
+      - name: Check iPhone toolchain and disk
+        run: |
+          uname -m
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+          df -h .
+          python3 --version
+          xcrun --sdk iphoneos metal --version || true
