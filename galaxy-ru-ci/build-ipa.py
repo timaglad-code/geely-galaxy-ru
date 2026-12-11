@@ -96,12 +96,18 @@ def unpack_asset(name, destination):
 
 def prepare_inputs():
     # Finish the publishers' scratch-heavy work before extracting Android.
-    run("bash", "dependencies/prepare.sh", "--product", "apple-gpu-vulkan-experiment")
-    run("bash", "dependencies/prepare.sh", "--product", "ios-network")
+    prefixes = ROOT / ".build/dependencies"
+    if not (prefixes / "apple-gpu-vulkan-experiment/ios-device-arm64").is_dir():
+        run("bash", "dependencies/prepare.sh", "--product", "apple-gpu-vulkan-experiment")
+    if not (prefixes / "ios-device-arm64/network").is_dir():
+        run("bash", "dependencies/prepare.sh", "--product", "ios-network")
+    # Each upstream builder verifies an existing prefix before reusing it.
     run("bash", "dependencies/build-apple-gpu.sh", "--platform", "ios")
     run("bash", "dependencies/build-ios-network.sh", "--platform", "ios")
     run("df", "-h", ROOT, timeout=30)
 
+
+def prepare_android_inputs():
     CACHE.mkdir(parents=True, exist_ok=True)
     kernel = ROOT / ".build/kernel/artifacts" / KERNEL
     if not kernel.exists():
@@ -125,6 +131,7 @@ def prepare_inputs():
 
 
 def build_app():
+    prepare_android_inputs()
     prepare_inputs()
     run("cmake", "--preset", "kernarium-ios-device-android", "-DUML_AOT_MODE=ON", "-DUML_AOT_ARTIFACT=")
     run("cmake", "--build", "--preset", "kernarium-ios-device-android")
@@ -226,10 +233,15 @@ def main():
     parser.add_argument("--output", type=Path, help="output file, which must not exist")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--check-only", action="store_true", help="verify the APK and source on any host")
+    mode.add_argument("--prepare-android-only", action="store_true", help="download and verify the accepted Android image")
     mode.add_argument("--compile-only", action="store_true", help="build a .zip template without sending it an APK")
     mode.add_argument("--assemble-from", type=Path, metavar="TEMPLATE.zip",
                       help="add R141 to an existing build template on any host")
     args = parser.parse_args()
+    if args.prepare_android_only:
+        check_sources()
+        prepare_android_inputs()
+        return
     expected_suffix = ".zip" if args.compile_only else ".ipa"
     if not args.check_only and (args.output is None or args.output.suffix.lower() != expected_suffix):
         parser.error(f"--output FILE{expected_suffix} is required for this mode")

@@ -29,11 +29,6 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Configure Python
-        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
-        with:
-          python-version: '3.13'
-
       - name: Verify the runner and install build tools
         shell: bash
         run: |
@@ -45,7 +40,8 @@ jobs:
             xcodebuild -downloadComponent MetalToolchain
             xcrun --sdk iphoneos metal --version
           fi
-          brew install cmake ninja pkgconf autoconf automake gettext libtool gperf groff rsync bison
+          brew install cmake ninja pkgconf autoconf automake gettext libtool gperf groff rsync bison xz python@3.13
+          printf '%s\n' "$(brew --prefix python@3.13)/libexec/bin" >> "$GITHUB_PATH"
           printf '%s\n' "$(brew --prefix bison)/bin" "$(brew --prefix gettext)/bin" >> "$GITHUB_PATH"
 
       - name: Prepare the pinned Andarium checkout
@@ -69,6 +65,97 @@ jobs:
           ln -s /usr/bin/flex "$source_dir/.build/gpu-tools-venv/bin/flex"
           "$source_dir/.build/gpu-tools-venv/bin/flex" --version
           "$source_dir/.build/gpu-tools-venv/bin/bison" --version
+
+      - name: Verify and stage the accepted Android image
+        shell: bash
+        run: |
+          cd "$RUNNER_TEMP/Kernarium"
+          python3 --version
+          xz --version
+          otool -L "$(python3 -c 'import _lzma; print(_lzma.__file__)')"
+          python3 galaxy-ru-tools/build-ipa.py --prepare-android-only
+
+      - name: Identify the dependency toolchain
+        id: dependency-toolchain
+        shell: bash
+        run: |
+          source_dir="$RUNNER_TEMP/Kernarium"
+          tools="$source_dir/.build/gpu-tools-venv/bin"
+          fingerprint="$RUNNER_TEMP/galaxy-ru-dependency-toolchain.txt"
+          {
+            git -C "$source_dir" rev-parse HEAD
+            uname -m
+            sw_vers
+            xcodebuild -version
+            xcrun --sdk iphoneos --show-sdk-version
+            xcrun --sdk iphoneos clang --version
+            xcrun --sdk iphoneos metal --version
+            "$tools/python" --version
+            "$tools/python" -m pip freeze --all
+            "$tools/bison" --version
+            "$tools/flex" --version
+            brew list --versions cmake ninja pkgconf autoconf automake gettext libtool gperf groff rsync bison
+          } > "$fingerprint"
+          digest=$(shasum -a 256 "$fingerprint" | awk '{print $1}')
+          printf 'digest=%s\n' "$digest" >> "$GITHUB_OUTPUT"
+
+      - name: Restore the iPhone GPU prefix
+        id: restore-gpu
+        uses: actions/cache/restore@668228422ae6a00e4ad889ee87cd7109ec5666a7 # v5.0.4
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/Kernarium/.build/dependencies/apple-gpu-vulkan-experiment/ios-device-arm64
+          key: galaxy-ru-ios-gpu-v1-${{ steps.dependency-toolchain.outputs.digest }}
+
+      - name: Prepare or verify the iPhone GPU prefix
+        env:
+          CACHE_HIT: ${{ steps.restore-gpu.outputs.cache-hit }}
+        shell: bash
+        run: |
+          cd "$RUNNER_TEMP/Kernarium"
+          if [[ "$CACHE_HIT" = true ]]; then
+            bash dependencies/build-apple-gpu.sh --platform ios --verify-only
+          else
+            bash dependencies/prepare.sh --product apple-gpu-vulkan-experiment
+            bash dependencies/build-apple-gpu.sh --platform ios
+          fi
+
+      - name: Save the verified iPhone GPU prefix
+        if: steps.restore-gpu.outputs.cache-hit != 'true'
+        uses: actions/cache/save@668228422ae6a00e4ad889ee87cd7109ec5666a7 # v5.0.4
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/Kernarium/.build/dependencies/apple-gpu-vulkan-experiment/ios-device-arm64
+          key: galaxy-ru-ios-gpu-v1-${{ steps.dependency-toolchain.outputs.digest }}
+
+      - name: Restore the iPhone network prefix
+        id: restore-network
+        uses: actions/cache/restore@668228422ae6a00e4ad889ee87cd7109ec5666a7 # v5.0.4
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/Kernarium/.build/dependencies/ios-device-arm64/network
+          key: galaxy-ru-ios-network-v1-${{ steps.dependency-toolchain.outputs.digest }}
+
+      - name: Prepare or verify the iPhone network prefix
+        env:
+          CACHE_HIT: ${{ steps.restore-network.outputs.cache-hit }}
+        shell: bash
+        run: |
+          cd "$RUNNER_TEMP/Kernarium"
+          if [[ "$CACHE_HIT" = true ]]; then
+            bash dependencies/build-ios-network.sh --platform ios --verify-only
+          else
+            bash dependencies/prepare.sh --product ios-network
+            bash dependencies/build-ios-network.sh --platform ios
+          fi
+
+      - name: Save the verified iPhone network prefix
+        if: steps.restore-network.outputs.cache-hit != 'true'
+        uses: actions/cache/save@668228422ae6a00e4ad889ee87cd7109ec5666a7 # v5.0.4
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/Kernarium/.build/dependencies/ios-device-arm64/network
+          key: galaxy-ru-ios-network-v1-${{ steps.dependency-toolchain.outputs.digest }}
 
       - name: Build the iPhone app without Galaxy RU APK
         shell: bash
